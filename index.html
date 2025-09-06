@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Resume | Mohit Ingale</title>
+
+  <!-- Tailwind CDN (for convenience) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- html2canvas + jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Font Awesome (icons) -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#FDFBF7; color:#111827; }
+    .dark body { background:#0b1220; color:#e6eef8; }
+    .chart-container { width:100%; max-width:700px; margin:0 auto; height:360px; }
+    @media(min-width:768px){ .chart-container { height:420px; } }
+    .modal-overlay { transition: opacity .25s ease; }
+    .modal-content { transition: transform .25s ease; }
+    /* small utilities */
+    .truncate-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    /* Buttons used in modal */
+    .btn-blue { background:#2563eb; color:#fff; padding:.5rem .9rem; border-radius:.5rem; text-decoration:none; display:inline-block; }
+    .btn-outline { background:#fff; color:#111827; padding:.5rem .9rem; border-radius:.5rem; text-decoration:none; border:1px solid rgba(0,0,0,0.08); display:inline-block; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- HEADER -->
+  <header id="header" class="bg-white/80 backdrop-blur sticky top-0 z-50 shadow-sm dark:bg-gray-900/80">
+    <nav class="container mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <h1 class="text-lg font-bold text-gray-800 dark:text-gray-100">Mohit G. Ingale</h1>
+      </div>
+
+      <div class="hidden md:flex items-center gap-6">
+        <a href="#summary" class="text-gray-600 hover:text-blue-600 dark:text-gray-300">Summary</a>
+        <a href="#skills" class="text-gray-600 hover:text-blue-600 dark:text-gray-300">Skills</a>
+        <a href="#experience" class="text-gray-600 hover:text-blue-600 dark:text-gray-300">Experience</a>
+        <a href="#education" class="text-gray-600 hover:text-blue-600 dark:text-gray-300">Education</a>
+        <a href="#certs" class="text-gray-600 hover:text-blue-600 dark:text-gray-300">Certifications</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="download-pdf-button" title="Download PDF" class="hidden md:inline-flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-full shadow hover:bg-blue-700">
+          <i class="fas fa-file-download"></i> Download PDF
+        </button>
+
+        <button id="theme-toggle" class="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-800 dark:text-gray-200 hover:bg-gray-300 dark:hover:bg-gray-700" aria-label="Toggle theme">
+          <i id="icon-moon" class="fas fa-moon"></i>
+        </button>
+
+        <button id="mobile-menu-button" class="md:hidden text-gray-600 dark:text-gray-300 text-2xl">☰</button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-gray-900 shadow-sm">
+      <a href="#summary" class="block py-2 px-6 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">Summary</a>
+      <a href="#skills" class="block py-2 px-6 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">Skills</a>
+      <a href="#experience" class="block py-2 px-6 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">Experience</a>
+      <a href="#education" class="block py-2 px-6 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">Education</a>
+      <a href="#certs" class="block py-2 px-6 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">Certifications</a>
+      <button id="download-pdf-mobile-button" class="w-full text-left py-2 px-6 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800">
+        <i class="fas fa-file-download mr-2"></i>Download PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT (will be captured for PDF) -->
+  <main id="resume-content" class="container mx-auto px-6 py-12">
+
+    <!-- SUMMARY -->
+    <section id="summary" class="text-center mb-20">
+      <h2 class="text-4xl md:text-5xl font-extrabold text-gray-900 dark:text-gray-100 mb-3">MOHIT GOVIND INGALE</h2>
+      <div class="flex justify-center items-center flex-wrap gap-3 md:gap-6 text-sm text-gray-600 dark:text-gray-400 mb-6">
+        <a href="tel:+919226402119" class="hover:text-blue-600 dark:hover:text-blue-400">📞 +91 9226402119</a>
+        <span class="hidden md:inline">|</span>
+        <a href="mailto:mohitingale3246@gmail.com" class="hover:text-blue-600 dark:hover:text-blue-400">📧 mohitingale3246@gmail.com</a>
+        <span class="hidden md:inline">|</span>
+        <a href="https://linkedin.com/in/mohitgingale" target="_blank" class="hover:text-blue-600 dark:hover:text-blue-400">🌐 LinkedIn</a>
+        <span class="hidden md:inline">|</span>
+        <a href="https://github.com/mohitgingale" target="_blank" class="hover:text-blue-600 dark:hover:text-blue-400">👨‍💻 GitHub</a>
+      </div>
+
+      <p class="max-w-3xl mx-auto text-base md:text-lg text-gray-700 dark:text-gray-300 leading-relaxed">
+        A motivated BCA graduate (9.29 CGPA) with hands-on experience in cybersecurity, cloud computing, and full-stack development. Certified by Cisco and MKCL, I possess strong foundational knowledge in security principles and practical skills in Java and web technologies. Eager to contribute my abilities to roles in IT infrastructure and information security.
+      </p>
+      <div class="mt-6 flex justify-center gap-3">
+        <a href="#experience" class="px-4 py-2 bg-blue-600 text-white rounded-md">See Projects</a>
+        <a id="download-resume-inline" class="px-4 py-2 border border-gray-200 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer">Save as PDF</a>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="mb-20">
+      <h3 class="text-2xl md:text-3xl font-bold text-center mb-3 text-gray-900 dark:text-gray-100">Technical Skillset</h3>
+      <p class="text-center text-gray-600 dark:text-gray-400 mb-6">Interactive overview of my technical abilities.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+        <div class="chart-container bg-white rounded-lg p-4 shadow dark:bg-gray-800">
+          <canvas id="skillsRadarChart"></canvas>
+        </div>
+
+        <div class="bg-white rounded-lg p-6 shadow dark:bg-gray-800">
+          <h4 class="font-semibold mb-3 text-gray-800 dark:text-gray-100">Skill Levels</h4>
+          <!-- Animated progress bars -->
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span>Programming</span><span id="prog-percent">90%</span></div>
+              <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden dark:bg-gray-700"><div id="prog-bar" class="h-3 bg-blue-600 rounded-full" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span>Cybersecurity</span><span id="sec-percent">80%</span></div>
+              <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden dark:bg-gray-700"><div id="sec-bar" class="h-3 bg-blue-600 rounded-full" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span>Web Tech</span><span id="web-percent">60%</span></div>
+              <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden dark:bg-gray-700"><div id="web-bar" class="h-3 bg-blue-600 rounded-full" style="width:0%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1"><span>Databases & Systems</span><span id="db-percent">60%</span></div>
+              <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden dark:bg-gray-700"><div id="db-bar" class="h-3 bg-blue-600 rounded-full" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE / PROJECTS -->
+    <section id="experience" class="mb-20">
+      <h3 class="text-2xl md:text-3xl font-bold text-center mb-3 text-gray-900 dark:text-gray-100">Projects & Experience</h3>
+      <p class="text-center text-gray-600 dark:text-gray-400 mb-6">Click a card to view details.</p>
+
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- JS will populate cards -->
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education" class="mb-20">
+      <h3 class="text-2xl md:text-3xl font-bold text-center mb-3 text-gray-900 dark:text-gray-100">Academic Background</h3>
+      <p class="text-center text-gray-600 dark:text-gray-400 mb-6">Qualifications & diplomas</p>
+
+      <div id="education-timeline" class="relative border-l-2 border-blue-200 dark:border-blue-600 ml-4 md:ml-0 space-y-6">
+        <!-- JS will populate -->
+      </div>
+    </section>
+
+    <!-- CERTIFICATIONS -->
+    <section id="certs" class="mb-20">
+      <h3 class="text-2xl md:text-3xl font-bold text-center mb-3 text-gray-900 dark:text-gray-100">Certifications</h3>
+      <p class="text-center text-gray-600 dark:text-gray-400 mb-6">Grouped by provider</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div id="certifications-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div class="chart-container bg-white rounded-lg p-4 shadow dark:bg-gray-800">
+          <canvas id="certsBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal for project details -->
+  <div id="project-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden modal-overlay items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 modal-content dark:bg-gray-800 dark:text-gray-200 transform scale-95 opacity-0">
+      <div class="flex justify-between items-start gap-4 mb-4">
+        <h4 id="modal-title" class="text-xl font-bold text-gray-900 dark:text-gray-100"></h4>
+        <button id="modal-close-button" class="text-2xl text-gray-600 dark:text-gray-300">×</button>
+      </div>
+      <p id="modal-description" class="text-gray-700 dark:text-gray-300 mb-4"></p>
+      <div class="mb-4">
+        <h5 class="font-semibold mb-2">Technologies:</h5>
+        <div id="modal-tags" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div id="modal-links" class="flex gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="text-center py-8 mt-12 border-t dark:border-gray-700">
+    <div class="flex justify-center gap-6 mb-3">
+      <a href="https://linkedin.com/in/mohitgingale" target="_blank" class="text-xl">🔗</a>
+      <a href="https://github.com/mohitgingale" target="_blank" class="text-xl">💻</a>
+      <a href="mailto:mohitingale3246@gmail.com" class="text-xl">✉️</a>
+    </div>
+    <p class="text-gray-500 dark:text-gray-400">&copy; 2025 Mohit Govind Ingale</p>
+  </footer>
+
+  <!-- Scroll to top -->
+  <button id="scroll-top" class="hidden fixed bottom-6 right-6 bg-blue-600 text-white p-3 rounded-full shadow-lg hover:bg-blue-700">⬆</button>
+
+  <script>
+    // ---------- App Data ----------
+    const AppData = {
+      skills: {
+        labels: ['Programming', 'Cybersecurity', 'Web Tech', 'Databases & Systems'],
+        datasets: [{
+          label: 'Skill Proficiency',
+          data: [5,4,3,3],
+          backgroundColor: 'rgba(54,162,235,0.2)',
+          borderColor: 'rgba(54,162,235,1)',
+          borderWidth: 2,
+          pointBackgroundColor: 'rgba(54,162,235,1)',
+        }]
+      },
+      experience: [
+        {
+          title: 'Java Development Intern',
+          company: 'NexGenTech Solutions, Nashik',
+          description: 'Developed Student Grade Calculator, Library Management System, Bank Simulation; gained hands-on software lifecycle experience.',
+          tags: ['Java','IntelliJ','Git'],
+          links: { github: 'https://github.com/Mohitgingale/NexGenTechs' }
+        },
+        {
+          title: 'Bank Management System',
+          company: 'Personal Project',
+          description: 'Secure desktop app for accounts and transactions with MySQL backend and features like mini-statements.',
+          tags: ['Java','MySQL','Swing'],
+          links: { github: 'https://github.com/Mohitgingale/Bank-Management-System/' }
+        },
+        {
+          title: 'Hotel Booking Website',
+          company: 'Personal Project',
+          description: 'Responsive hotel booking site with amenities, room listings and contact forms.',
+          tags: ['HTML','CSS','JavaScript','Bootstrap'],
+          links: { live: 'https://mohitgingale.github.io/hotel/', github: 'https://github.com/mohitgingale/hotel' }
+        },
+        {
+          title: 'My Portfolio Website',
+          company: 'Personal Project',
+          description: 'Portfolio showcasing projects, education and certifications with interactive UI.',
+          tags: ['HTML','CSS','JS'],
+          links: { live: 'https://mohitgingale.github.io/myself/', github: 'https://github.com/mohitgingale/myself' }
+        }
+      ],
+      education: [
+        { degree:'BCA - Bachelor of Computer Applications', institution:'Bhusawal Arts, Science & P.O. Nahata Commerce College', period:'2022 – 2025', details:'CGPA: 9.29' },
+        { degree:'DHT - Diploma in Hardware Technology', institution:'ALFA Computer Technology, Bhusawal', period:'2024', details:'Grade A+ (78%)' },
+        { degree:'PGDCA - Post Graduate Diploma', institution:'ALFA Computer Technology, Bhusawal', period:'2023', details:'Grade A (63%)' }
+      ],
+      certifications: [
+            { provider:'EC-Council', count:3, certs:['Android Bug Bounty','SQL Injection Attacks','Cloud Computing'] },
+            { provider:'Cisco', count:2, certs:['Intro to Cybersecurity','Ethical Hacking'] },
+            { provider:'Udemy', count:17, certs:['Python (Hindi)','burpsuite BASICS','Web App Hacking','Linux Security','SQLi Basics','CTF Boot2Root','Malware','Offensive Security','Network Security','Java','JDBC','Forensics','Nmap','Bash Scripting','Linux Basics','Network Sec (Advanced)','Ethical Hacking Zero to Hero'] },
+            { provider:'MKCL', count:2, certs:['Certified Cyber Security Expert','MSCIT'] },
+            { provider: 'ISEA', count: 2, certs: ['Cybersecurity for Pleasure', 'Cyber Security Pledge for Students'] },
+            { provider: 'MCCE', count: 3, certs: ['Advance diploma in DTP', 'MS-OFFICE', 'TYPING 40'] },
+            { provider: 'E-INDIA SKILL HUB', count: 3, certs: ['C PROGRAMMING', 'C++ PROGRAMMING', 'jAVA PROGRAMMING'] },
+            { provider: 'EDUINIX', count: 1, certs: ['Learn-Angular (1).Js-by-Building-10-Projects'] },
+            { provider: 'Tata', count: 2, certs: ['Cybersecurity Analyst Job Simulator', 'Carrier Edge IT for Non IT'] },
+            { provider: 'Oxford', count: 1, certs: ['Cybersecurity Short Course'] },
+            { provider: 'Reliance', count: 1, certs: ['Application Security'] },
+            { provider: 'Various Platforms', count: 3, certs: ['Basic Ethical Hacking (Cyber Yodha)', 'Cyber Job Simulation (Deloitte)', 'JavaScript (KnowledgeGate)'] }
+        ]
+    };
+
+    // ---------- Chart color sets ----------
+    const CHART_COLORS = {
+      light: { blue:'rgba(54,162,235,1)', blueT:'rgba(54,162,235,0.2)', gray:'rgba(0,0,0,0.08)', text:'#111827' },
+      dark: { blue:'rgba(147,197,253,1)', blueT:'rgba(147,197,253,0.2)', gray:'rgba(255,255,255,0.08)', text:'#e5e7eb' }
+    };
+
+    let skillsChart, certsChart;
+
+    // ---------- Helper: update charts colors ----------
+    function updateChartColors(isDark) {
+      const colors = isDark ? CHART_COLORS.dark : CHART_COLORS.light;
+      if (skillsChart) {
+        skillsChart.data.datasets[0].backgroundColor = colors.blueT;
+        skillsChart.data.datasets[0].borderColor = colors.blue;
+        skillsChart.options.scales.r.angleLines.color = colors.gray;
+        skillsChart.options.scales.r.grid.color = colors.gray;
+        skillsChart.options.scales.r.pointLabels.color = colors.text;
+        skillsChart.update();
+      }
+      if (certsChart) {
+        certsChart.data.datasets[0].backgroundColor = AppData.certifications.map(() => isDark ? 'rgba(147,197,253,0.6)' : 'rgba(54,162,235,0.6)');
+        certsChart.data.datasets[0].borderColor = AppData.certifications.map(() => isDark ? 'rgba(147,197,253,1)' : 'rgba(54,162,235,1)');
+        certsChart.options.scales.x.ticks.color = isDark ? '#e5e7eb' : '#111827';
+        certsChart.options.scales.y.ticks.color = isDark ? '#e5e7eb' : '#111827';
+        certsChart.update();
+      }
+    }
+
+    // ---------- PDF generation (optimized) ----------
+    const { jsPDF } = window.jspdf;
+
+    async function generatePdf() {
+      const input = document.getElementById('resume-content');
+      const header = document.getElementById('header');
+
+      // Temporarily hide elements not wanted in PDF
+      header.style.display = 'none';
+      document.getElementById('scroll-top')?.classList.add('hidden');
+
+      // html2canvas options: scale 1 (not 2), use JPEG with quality 0.7
+      const canvas = await html2canvas(input, { scale: 1, useCORS: true, logging: false });
+
+      // convert to jpeg with quality
+      const imgData = canvas.toDataURL('image/jpeg', 0.7);
+
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = 210;
+      const pageHeight = 295;
+      const imgWidth = pdfWidth;
+      const imgHeight = canvas.height * imgWidth / canvas.width;
+
+      let position = 0;
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, null, 'FAST');
+
+      let heightLeft = imgHeight - pageHeight;
+      while (heightLeft > -1) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight, null, 'FAST');
+        heightLeft -= pageHeight;
+      }
+
+      // restore header
+      header.style.display = '';
+      pdf.save('Mohit_Ingale_Resume.pdf');
+    }
+
+    // ---------- DOMContent loaded: render content ----------
+    document.addEventListener('DOMContentLoaded', () => {
+
+      // ---------- Theme handling ----------
+      const themeToggle = document.getElementById('theme-toggle');
+      const iconMoon = document.getElementById('icon-moon');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const savedTheme = localStorage.getItem('theme');
+      const initialDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      if (initialDark) document.documentElement.classList.add('dark');
+
+      themeToggle.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        updateChartColors(isDark);
+      });
+
+      // ---------- Mobile menu ----------
+      const mobileBtn = document.getElementById('mobile-menu-button');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+      // ---------- Download buttons ----------
+      document.getElementById('download-pdf-button').addEventListener('click', generatePdf);
+      document.getElementById('download-pdf-mobile-button').addEventListener('click', generatePdf);
+      document.getElementById('download-resume-inline').addEventListener('click', generatePdf);
+
+      // ---------- Scroll to top ----------
+      const scrollTopBtn = document.getElementById('scroll-top');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 200) scrollTopBtn.classList.remove('hidden'); else scrollTopBtn.classList.add('hidden');
+      });
+      scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // ---------- Populate Projects ----------
+      const projectsGrid = document.getElementById('projects-grid');
+      AppData.experience.forEach(exp => {
+        const card = document.createElement('div');
+        card.className = 'bg-white dark:bg-gray-800 rounded-lg p-5 shadow hover:shadow-lg transition cursor-pointer';
+        card.innerHTML = `
+          <h4 class="font-bold text-lg text-gray-800 dark:text-gray-100 mb-1">${exp.title}</h4>
+          <p class="text-sm text-blue-600 dark:text-blue-300 mb-2">${exp.company}</p>
+          <p class="text-sm text-gray-600 dark:text-gray-300 mb-4 truncate-3">${exp.description}</p>
+          <div class="flex flex-wrap gap-2">${exp.tags.map(t => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-blue-100 dark:bg-blue-800 dark:text-blue-100 text-blue-800">${t}</span>`).join('')}</div>
+        `;
+        card.addEventListener('click', () => openModal(exp));
+        projectsGrid.appendChild(card);
+      });
+
+      // ---------- Education timeline ----------
+      const eduContainer = document.getElementById('education-timeline');
+      AppData.education.forEach(edu => {
+        const div = document.createElement('div');
+        div.className = 'relative pl-6';
+        div.innerHTML = `
+          <div class="absolute w-3 h-3 bg-blue-500 rounded-full -left-2 top-2 border-2 border-white dark:border-gray-800 dark:bg-blue-400"></div>
+          <h4 class="font-semibold text-gray-800 dark:text-gray-100">${edu.degree}</h4>
+          <p class="text-sm text-gray-600 dark:text-gray-300">${edu.institution}</p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">${edu.period} | ${edu.details}</p>
+        `;
+        eduContainer.appendChild(div);
+      });
+
+      // ---------- Certifications cards ----------
+      const certsGrid = document.getElementById('certifications-grid');
+      AppData.certifications.forEach(cert => {
+        const c = document.createElement('div');
+        c.className = 'bg-white dark:bg-gray-800 rounded-lg p-4 shadow';
+        c.innerHTML = `
+          <h5 class="font-bold mb-2 text-gray-800 dark:text-gray-100">${cert.provider} (${cert.count})</h5>
+          <ul class="list-disc list-inside text-sm text-gray-600 dark:text-gray-300">${cert.certs.map(x => `<li>${x}</li>`).join('')}</ul>
+        `;
+        certsGrid.appendChild(c);
+      });
+
+      // ---------- Charts initialization ----------
+      const radarCtx = document.getElementById('skillsRadarChart').getContext('2d');
+      skillsChart = new Chart(radarCtx, {
+        type: 'radar',
+        data: AppData.skills,
+        options: {
+          responsive:true,
+          maintainAspectRatio:false,
+          scales: {
+            r: {
+              angleLines: { color: CHART_COLORS.light.gray },
+              grid: { color: CHART_COLORS.light.gray },
+              pointLabels: { font: { size: 14 }, color: '#111827' },
+              suggestedMin: 0,
+              suggestedMax: 5,
+              ticks: { display:false }
+            }
+          },
+          plugins: { legend: { display:false } }
+        }
+      });
+
+      const barCtx = document.getElementById('certsBarChart').getContext('2d');
+      certsChart = new Chart(barCtx, {
+        type:'bar',
+        data: {
+          labels: AppData.certifications.map(c => c.provider),
+          datasets: [{ label:'# of Certifications', data: AppData.certifications.map(c => c.count), backgroundColor: AppData.certifications.map((_,i)=>`rgba(${60+i*15%200},${120+i*20%120},${200-i*10%150},0.6)`), borderColor: AppData.certifications.map((_,i)=>`rgba(${60+i*15%200},${120+i*20%120},${200-i*10%150},1)`), borderWidth:1 }]
+        },
+        options: {
+          indexAxis:'y',
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{ legend:{display:false}, title:{display:true, text:'Certifications by Provider'} },
+          scales:{ x:{ beginAtZero:true, ticks:{ stepSize:1 } } }
+        }
+      });
+
+      // color update based on theme
+      const isDark = document.documentElement.classList.contains('dark');
+      updateChartColors(isDark);
+
+      // ---------- Progress bars animate ----------
+      setTimeout(()=> {
+        document.getElementById('prog-bar').style.width = '90%';
+        document.getElementById('sec-bar').style.width = '80%';
+        document.getElementById('web-bar').style.width = '60%';
+        document.getElementById('db-bar').style.width = '60%';
+      }, 300);
+
+      // ---------- Modal controls ----------
+      const modal = document.getElementById('project-modal');
+      const modalInner = modal.querySelector('.modal-content');
+      document.getElementById('modal-close-button').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    }); // DOMContentLoaded end
+
+    // ---------- Modal open/close ----------
+    function openModal(project) {
+      const modal = document.getElementById('project-modal');
+      document.getElementById('modal-title').innerText = project.title;
+      document.getElementById('modal-description').innerText = project.description;
+      document.getElementById('modal-tags').innerHTML = project.tags.map(t => `<span class="text-xs px-2 py-1 rounded bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200">${t}</span>`).join(' ');
+      const linksDiv = document.getElementById('modal-links');
+      linksDiv.innerHTML = '';
+      if (project.links?.live) linksDiv.innerHTML += `<a class="btn-blue mr-2" href="${project.links.live}" target="_blank">Live Preview</a>`;
+      if (project.links?.github) linksDiv.innerHTML += `<a class="btn-outline" href="${project.links.github}" target="_blank">GitHub Repo</a>`;
+      modal.classList.remove('hidden');
+      setTimeout(()=> {
+        modal.querySelector('.modal-content').style.transform = 'none';
+        modal.querySelector('.modal-content').style.opacity = '1';
+      }, 10);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('project-modal');
+      modal.querySelector('.modal-content').style.transform = 'scale(.95)';
+      modal.querySelector('.modal-content').style.opacity = '0';
+      setTimeout(()=> modal.classList.add('hidden'), 200);
+    }
+
+    // ---------- Small UX: show/hide main download btn on mobile -->
+    // Show header download button on large screens, mobile alt already exists
+    // (No extra code required here beyond existing handlers)
+
+  </script>
+</body>
+</html>
